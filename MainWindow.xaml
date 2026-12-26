@@ -1,0 +1,119 @@
+﻿<Window x:Class="SuszarniaSlodu.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ScottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+        Title="Suszarnia Słodu - Pulpit Sterowniczy (ESP32)" Height="720" Width="1150"
+        Background="#1E1E24" Foreground="White" WindowStartupLocation="CenterScreen">
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- PASEK POŁĄCZENIA USB -->
+        <Border Grid.Row="0" Background="#2B2D38" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Port COM:" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                <ComboBox x:Name="CmbPorts" Width="120" Margin="0,0,8,0" VerticalContentAlignment="Center" Foreground="Black"/>
+                <Button x:Name="BtnRefresh" Content="Odśwież" Click="BtnRefresh_Click" Padding="10,4" Margin="0,0,12,0"/>
+                <Button x:Name="BtnConnect" Content="Połącz" Click="BtnConnect_Click" Padding="15,4" Background="#2E7D32" Foreground="White" FontWeight="Bold"/>
+                <TextBlock x:Name="TxtStatus" Text="Rozłączono" VerticalAlignment="Center" Margin="20,0,0,0" Foreground="#FF8A80" FontWeight="SemiBold"/>
+                <TextBlock x:Name="TxtSimMode" Text="" VerticalAlignment="Center" Margin="20,0,0,0" Foreground="#FFD54F" FontWeight="Bold"/>
+            </StackPanel>
+        </Border>
+
+        <!-- STATUS ETAPU I 4 TEMPERATURY -->
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Karta Etapu -->
+            <Border Grid.Column="0" Background="#2B2D38" CornerRadius="8" Padding="12" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="AKTUALNY ETAP" FontSize="11" Foreground="#9FA8DA"/>
+                    <TextBlock x:Name="TxtStageName" Text="---" FontSize="20" FontWeight="Bold" Margin="0,4,0,6"/>
+                    <TextBlock x:Name="TxtTimeInfo" Text="Czas etapu: 00:00:00 / Pozostało: 00:00:00" FontSize="12" Foreground="#B0BEC5"/>
+                    <TextBlock x:Name="TxtHeaterInfo" Text="Moc grzałek: 0% | SSR: OFF" FontSize="13" FontWeight="SemiBold" Foreground="#FFAB40" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Temp 1: Pod słodem -->
+            <Border Grid.Column="1" Background="#2B2D38" CornerRadius="8" Padding="12" Margin="4,0">
+                <StackPanel>
+                    <TextBlock Text="1. POD SŁODEM (CEL)" FontSize="11" Foreground="#EF5350"/>
+                    <TextBlock x:Name="TxtTUnder" Text="--.- °C" FontSize="24" FontWeight="Bold" Foreground="#FF5252" Margin="0,4"/>
+                    <TextBlock x:Name="TxtTTarget" Text="Zadana: --.- °C" FontSize="12" Foreground="#B0BEC5"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Temp 2: Nad słodem -->
+            <Border Grid.Column="2" Background="#2B2D38" CornerRadius="8" Padding="12" Margin="4,0">
+                <StackPanel>
+                    <TextBlock Text="2. NAD SŁODEM" FontSize="11" Foreground="#42A5F5"/>
+                    <TextBlock x:Name="TxtTOver" Text="--.- °C" FontSize="24" FontWeight="Bold" Foreground="#448AFF" Margin="0,4"/>
+                    <TextBlock Text="Wyrównanie = koniec" FontSize="11" Foreground="#B0BEC5"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Temp 3: Za grzałkami -->
+            <Border Grid.Column="3" Background="#2B2D38" CornerRadius="8" Padding="12" Margin="4,0">
+                <StackPanel>
+                    <TextBlock Text="3. ZA GRZAŁKAMI" FontSize="11" Foreground="#FFA726"/>
+                    <TextBlock x:Name="TxtTHeater" Text="--.- °C" FontSize="24" FontWeight="Bold" Foreground="#FFAB40" Margin="0,4"/>
+                    <TextBlock Text="Limit bezpieczeństwa: 92°C" FontSize="11" Foreground="#B0BEC5"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Temp 4: Recyrkulacja -->
+            <Border Grid.Column="4" Background="#2B2D38" CornerRadius="8" Padding="12" Margin="8,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="4. RECYRKULACJA" FontSize="11" Foreground="#66BB6A"/>
+                    <TextBlock x:Name="TxtTRecirc" Text="--.- °C" FontSize="24" FontWeight="Bold" Foreground="#69F0AE" Margin="0,4"/>
+                    <TextBlock Text="Powrót obiegu" FontSize="11" Foreground="#B0BEC5"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- WYKRES TEMPERATUR NA ŻYWO -->
+        <Border Grid.Row="2" Background="#2B2D38" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+            <ScottPlot:WpfPlot x:Name="TempPlot"/>
+        </Border>
+
+        <!-- PANEL STEROWANIA W LOCIE -->
+        <Border Grid.Row="3" Background="#2B2D38" CornerRadius="8" Padding="12">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Skok do etapu -->
+                <TextBlock Text="Przeskocz do etapu:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ComboBox x:Name="CmbStageSelect" Width="180" Margin="0,0,6,0" SelectedIndex="0" Foreground="Black">
+                    <ComboBoxItem Content="0: 1. Więdnięcie (42°C)"/>
+                    <ComboBoxItem Content="1: 2. Przejściowa (60°C)"/>
+                    <ComboBoxItem Content="2: 3. Dosuszanie (82°C)"/>
+                    <ComboBoxItem Content="3: 4. Chłodzenie (0°C)"/>
+                </ComboBox>
+                <Button Content="Zmień etap" Click="BtnSetStage_Click" Padding="10,4" Margin="0,0,20,0"/>
+
+                <!-- Nadpisanie temperatury -->
+                <TextBlock Text="Nowa temp. zadana (°C):" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox x:Name="TxtNewTemp" Width="55" Text="50.0" VerticalContentAlignment="Center" Padding="4" Margin="0,0,6,0"/>
+                <Button Content="Ustaw temp." Click="BtnSetTemp_Click" Padding="10,4" Margin="0,0,20,0"/>
+
+                <!-- Skrócenie czasu etapu -->
+                <TextBlock Text="Pozostały czas etapu (min):" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox x:Name="TxtNewMinutes" Width="55" Text="60" VerticalContentAlignment="Center" Padding="4" Margin="0,0,6,0"/>
+                <Button Content="Ustaw czas" Click="BtnSetMinutes_Click" Padding="10,4" Margin="0,0,20,0"/>
+
+                <!-- Pauza / Start -->
+                <Button x:Name="BtnPause" Content="Pauza" Click="BtnPause_Click" Padding="12,4" Background="#C62828" Foreground="White"/>
+                <Button x:Name="BtnResume" Content="Wznów" Click="BtnResume_Click" Padding="12,4" Margin="6,0,0,0" Background="#2E7D32" Foreground="White"/>
+            </WrapPanel>
+        </Border>
+    </Grid>
+</Window>

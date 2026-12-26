@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/ESP32/">
+    <File Path="program.ino" />
+  </Folder>
+  <Project Path="SuszarniaSlodu.csproj" />
+</Solution>
